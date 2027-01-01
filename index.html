@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wishora</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;background:radial-gradient(circle at top,#2b1055,#0b0616);color:#fff;font-family:Georgia,serif;overflow-x:hidden;text-align:center}
+  .screen{display:none;min-height:100vh;padding:24px;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+  .screen.active{display:flex}
+  h1{font-size:2.2rem;color:#ffd976;text-shadow:0 0 20px #ffb300}
+  input,textarea,button{font-size:1rem;padding:12px 16px;border-radius:12px;border:none;width:100%;max-width:340px}
+  textarea{min-height:100px}
+  button{background:linear-gradient(90deg,#ffb300,#ff6f91);color:#1a0b2e;font-weight:bold;cursor:pointer}
+  #count{font-size:7rem;color:#ffd976;animation:pop 1s infinite}
+  @keyframes pop{0%{transform:scale(.6);opacity:0}50%{transform:scale(1.1);opacity:1}100%{transform:scale(1)}}
+  .balloon{position:fixed;bottom:-120px;width:50px;height:65px;border-radius:50%;animation:rise linear forwards}
+  @keyframes rise{to{transform:translateY(-130vh)}}
+  .cake{font-size:7rem;cursor:pointer}
+  #photo{max-width:260px;border-radius:16px;box-shadow:0 0 30px #ffb300}
+  #letter{white-space:pre-wrap;max-width:420px;font-size:1.2rem;line-height:1.6}
+  canvas{position:fixed;inset:0;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="form" class="screen active">
+  <h1>Wishora</h1>
+  <p>Create a birthday surprise</p>
+  <input id="name" placeholder="Their name">
+  <input id="age" type="number" placeholder="Their age">
+  <textarea id="msg" placeholder="Write your birthday letter"></textarea>
+  <input id="file" type="file" accept="image/*">
+  <button onclick="start()">Create Surprise</button>
+</div>
+
+<div id="count" class="screen"></div>
+
+<div id="cakeScreen" class="screen">
+  <div class="cake" onclick="blow()">🎂</div>
+  <p id="tap">Tap the cake to blow the candles</p>
+</div>
+
+<div id="wish" class="screen">
+  <h1 id="title"></h1>
+  <img id="photo" hidden>
+  <p id="letter"></p>
+  <button onclick="share()">Share this surprise</button>
+  <button onclick="location.href=location.pathname">Make your own</button>
+</div>
+
+<script>
+let D={};
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active')}
+function ord(n){n=+n;const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])}
+
+function start(){
+  D={n:$('name').value||'Friend',a:$('age').value||'',m:$('msg').value||'Wishing you a day full of joy and a year full of dreams coming true.'};
+  const f=$('file').files[0];
+  if(f){const r=new FileReader();r.onload=()=>{D.p=r.result;run()};r.readAsDataURL(f)}else run();
+}
+function run(){
+  show('count');let c=5;$('count').textContent=c;
+  const t=setInterval(()=>{c--;if(c>0){$('count').textContent=c}else{clearInterval(t);balloons();confetti();show('cakeScreen')}},1000);
+}
+function balloons(){
+  const colors=['#ff6f91','#ffb300','#4dd0e1','#9575cd','#81c784'];
+  for(let i=0;i<25;i++){const b=document.createElement('div');b.className='balloon';
+    b.style.left=Math.random()*95+'vw';b.style.background=colors[i%5];
+    b.style.animationDuration=(4+Math.random()*4)+'s';document.body.appendChild(b);
+    setTimeout(()=>b.remove(),9000)}
+}
+function blow(){
+  $('tap').textContent='Make a wish...';confetti();
+  setTimeout(reveal,1500);
+}
+function reveal(){
+  $('title').textContent='Happy Birthday '+D.n+'!'+(D.a?' 🎉 Your '+ord(D.a)+' birthday is complete.':'');
+  if(D.p){$('photo').src=D.p;$('photo').hidden=false}
+  show('wish');const L=$('letter');L.textContent='';let i=0;
+  const t=setInterval(()=>{L.textContent+=D.m[i++];if(i>=D.m.length)clearInterval(t)},45);
+}
+function share(){
+  const u=location.origin+location.pathname+'?n='+encodeURIComponent(D.n)+'&a='+D.a+'&m='+encodeURIComponent(D.m);
+  if(navigator.share)navigator.share({title:'A surprise for '+D.n,url:u});
+  else{navigator.clipboard.writeText(u);alert('Link copied!')}
+}
+function confetti(){
+  const c=$('c'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const P=Array.from({length:150},()=>({x:Math.random()*c.width,y:-20,v:2+Math.random()*4,s:4+Math.random()*6,h:Math.random()*360}));
+  let f=0;(function d(){x.clearRect(0,0,c.width,c.height);
+    P.forEach(p=>{p.y+=p.v;x.fillStyle='hsl('+p.h+',90%,60%)';x.fillRect(p.x,p.y,p.s,p.s)});
+    if(f++<200)requestAnimationFrame(d);else x.clearRect(0,0,c.width,c.height)})();
+}
+const q=new URLSearchParams(location.search);
+if(q.get('n')){D={n:q.get('n'),a:q.get('a'),m:q.get('m')};run()}
+</script>
+</body>
+</html>
