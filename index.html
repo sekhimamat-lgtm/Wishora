@@ -6,97 +6,253 @@
 <title>Wishora</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  body{min-height:100vh;background:radial-gradient(circle at top,#2b1055,#0b0616);color:#fff;font-family:Georgia,serif;overflow-x:hidden;text-align:center}
-  .screen{display:none;min-height:100vh;padding:24px;flex-direction:column;align-items:center;justify-content:center;gap:16px}
-  .screen.active{display:flex}
-  h1{font-size:2.2rem;color:#ffd976;text-shadow:0 0 20px #ffb300}
-  input,textarea,button{font-size:1rem;padding:12px 16px;border-radius:12px;border:none;width:100%;max-width:340px}
-  textarea{min-height:100px}
-  button{background:linear-gradient(90deg,#ffb300,#ff6f91);color:#1a0b2e;font-weight:bold;cursor:pointer}
-  #count{font-size:7rem;color:#ffd976;animation:pop 1s infinite}
-  @keyframes pop{0%{transform:scale(.6);opacity:0}50%{transform:scale(1.1);opacity:1}100%{transform:scale(1)}}
-  .balloon{position:fixed;bottom:-120px;width:50px;height:65px;border-radius:50%;animation:rise linear forwards}
-  @keyframes rise{to{transform:translateY(-130vh)}}
-  .cake{font-size:7rem;cursor:pointer}
-  #photo{max-width:260px;border-radius:16px;box-shadow:0 0 30px #ffb300}
-  #letter{white-space:pre-wrap;max-width:420px;font-size:1.2rem;line-height:1.6}
-  canvas{position:fixed;inset:0;pointer-events:none}
+  body{min-height:100vh;background:radial-gradient(circle at top,#3a1670,#0b0616 70%) fixed;color:#fff;font-family:Georgia,'Noto Serif Bengali',serif;overflow-x:hidden;text-align:center}
+  .screen{display:none;min-height:100vh;padding:28px 18px 80px;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+  .screen.active{display:flex;animation:fade .7s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(14px)}}
+  h1{font-size:2.3rem;color:#ffd976;text-shadow:0 0 22px rgba(255,179,0,.7);overflow-wrap:anywhere;max-width:100%}
+  .card{width:100%;max-width:390px;padding:20px;border-radius:24px;background:rgba(255,255,255,.07);border:1px solid rgba(255,217,118,.25);backdrop-filter:blur(8px);display:flex;flex-direction:column;gap:14px;text-align:left}
+  label.t{font-size:.95rem;color:#ffd976}
+  input,textarea,select,button{font:inherit;font-size:1rem;padding:13px 16px;border-radius:14px;border:none;width:100%}
+  textarea{min-height:110px}
+  input[type=file]{background:rgba(255,255,255,.12);color:#fff}
+  button{max-width:390px;background:linear-gradient(90deg,#ffb300,#ff6f91);color:#1a0b2e;font-weight:bold;cursor:pointer}
+  button.ghost{background:rgba(255,255,255,.14);color:#fff}
+  .row{display:flex;flex-wrap:wrap;gap:10px}
+  .row label{cursor:pointer}
+  .row input{position:absolute;opacity:0;width:1px;height:1px}
+  .sw{display:block;width:40px;height:40px;border-radius:50%;border:3px solid transparent}
+  .chip{display:block;padding:9px 14px;border-radius:20px;background:rgba(255,255,255,.12);border:2px solid transparent;font-size:.92rem}
+  .row input:checked+span{border-color:#fff;box-shadow:0 0 14px #ffd976}
+  .row input:focus-visible+span{outline:2px solid #4dd0e1}
+  .hint{font-size:.82rem;opacity:.75;line-height:1.4}
+  #count{font-size:9rem;color:#ffd976;text-shadow:0 0 40px #ffb300}
+  #count span{animation:pop 1s}
+  @keyframes pop{0%{display:inline-block;transform:scale(.4);opacity:0}50%{transform:scale(1.15);opacity:1}}
+  .gift{position:relative;width:180px;height:160px;margin-top:50px;cursor:pointer;background:none;padding:0;animation:wiggle 1.6s infinite}
+  .gift i{position:absolute;left:0;bottom:0;width:180px;height:120px;border-radius:10px;background:var(--box)}
+  .gift b{position:absolute;left:-10px;top:10px;width:200px;height:40px;border-radius:8px;background:var(--box);filter:brightness(1.2);transition:.7s;z-index:2}
+  .gift i::after,.gift b::after{content:'';position:absolute;left:calc(50% - 13px);top:0;width:26px;height:100%;background:#ffd976}
+  .gift em{position:absolute;top:-34px;left:0;width:100%;font-size:2.8rem;font-style:normal;z-index:1;transition:.7s}
+  .gift.open{animation:none}
+  .gift.open b{transform:translate(70px,-110px) rotate(35deg);opacity:0}
+  .gift.open em{transform:translateY(-60px) scale(1.8)}
+  @keyframes wiggle{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-5deg)}84%{transform:rotate(5deg)}92%{transform:rotate(-3deg)}}
+  .cake{position:relative;width:250px;height:230px;cursor:pointer;background:none;padding:0}
+  .tier{position:absolute;left:50%;transform:translateX(-50%);border-radius:18px 18px 10px 10px;background:var(--c1)}
+  .tier::before{content:'';position:absolute;left:0;top:0;width:100%;height:26px;border-radius:18px;background:radial-gradient(circle at 12px 16px,var(--c2) 11px,transparent 12px) 0 0/30px 30px,linear-gradient(var(--c2) 60%,transparent 60%)}
+  .t1{bottom:14px;width:220px;height:80px}.t2{bottom:94px;width:150px;height:62px}
+  .plate{position:absolute;bottom:0;left:0;width:250px;height:16px;border-radius:50%;background:#e9d9a8}
+  .deco{position:absolute;bottom:30px;left:0;width:100%;font-size:1.7rem;letter-spacing:12px;color:#fff}
+  .candle{position:absolute;bottom:156px;width:9px;height:38px;border-radius:3px;background:repeating-linear-gradient(45deg,#fff 0 6px,#ff6f91 6px 12px)}
+  .candle::after{content:'';position:absolute;top:-22px;left:-3px;width:15px;height:22px;border-radius:50% 50% 45% 45%;background:radial-gradient(#fff 20%,#ffd23f 50%,#ff7b00);box-shadow:0 0 20px #ffb300;animation:flame .25s infinite alternate}
+  @keyframes flame{to{transform:scaleY(1.15) rotate(4deg)}}
+  .cake.out .candle::after{display:none}
+  .balloon{position:fixed;bottom:-100px;width:54px;height:68px;border-radius:50%;animation:rise linear forwards;cursor:pointer;z-index:3;box-shadow:inset -8px -10px 16px rgba(0,0,0,.2)}
+  .balloon::after{content:'';position:absolute;top:100%;left:50%;width:1px;height:38px;background:#ffffff88}
+  @keyframes rise{to{transform:translateY(-125vh)}}
+  #toast{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);width:90%;max-width:340px;padding:12px;border-radius:16px;background:#fff;color:#2b1055;font-weight:bold;z-index:5}
+  .frame{width:100%;max-width:300px;padding:8px;border-radius:20px;background:linear-gradient(135deg,#ffd976,#ff6f91);box-shadow:0 0 34px rgba(255,179,0,.5)}
+  .frame img{display:block;width:100%;height:320px;object-fit:cover;border-radius:14px;animation:fade .8s}
+  #letter{white-space:pre-wrap;overflow-wrap:anywhere;width:100%;max-width:420px;font-size:1.18rem;line-height:1.7;padding:24px 20px;border-radius:18px;background:#fff8e7;color:#3a2146;text-align:left}
+  #mute{position:fixed;top:12px;right:12px;width:auto;z-index:6;padding:10px 14px}
+  [hidden]{display:none!important}
+  canvas{position:fixed;inset:0;pointer-events:none;z-index:4}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<button id="mute" class="ghost" hidden>🔊</button>
+<div id="toast" role="status" hidden></div>
 
 <div id="form" class="screen active">
   <h1>Wishora</h1>
   <p>Create a birthday surprise</p>
-  <input id="name" placeholder="Their name">
-  <input id="age" type="number" placeholder="Their age">
-  <textarea id="msg" placeholder="Write your birthday letter"></textarea>
-  <input id="file" type="file" accept="image/*">
-  <button onclick="start()">Create Surprise</button>
+  <div class="card">
+    <input id="name" placeholder="Their name" maxlength="30">
+    <input id="age" type="number" min="1" max="120" placeholder="Their age">
+    <textarea id="msg" placeholder="Write your birthday letter" maxlength="800"></textarea>
+    <label class="t">Box colour</label><div class="row" id="boxes"></div>
+    <label class="t">Balloon colour</label><div class="row" id="balls"></div>
+    <label class="t">Cake</label><div class="row" id="cakes"></div>
+    <label class="t">Music</label><div class="row" id="musics"></div>
+    <input id="song" type="file" accept="audio/*" hidden>
+    <label class="t" for="photos">Photos (up to 6)</label>
+    <input id="photos" type="file" accept="image/*" multiple>
+    <p class="hint">Photos and your own song play only on this phone. They are not included in the share link yet.</p>
+  </div>
+  <button id="go">Create Surprise</button>
 </div>
 
-<div id="count" class="screen"></div>
+<div id="count" class="screen" aria-live="polite"></div>
+
+<div id="giftScreen" class="screen">
+  <h1 id="hello"></h1>
+  <button class="gift" id="gift" aria-label="Open the gift"><em>✨</em><b></b><i></i></button>
+  <p>Tap the box to open your surprise</p>
+</div>
 
 <div id="cakeScreen" class="screen">
-  <div class="cake" onclick="blow()">🎂</div>
+  <button class="cake" id="cake" aria-label="Blow the candles"></button>
   <p id="tap">Tap the cake to blow the candles</p>
 </div>
 
 <div id="wish" class="screen">
   <h1 id="title"></h1>
-  <img id="photo" hidden>
-  <p id="letter"></p>
-  <button onclick="share()">Share this surprise</button>
-  <button onclick="location.href=location.pathname">Make your own</button>
+  <div class="frame" id="frame" hidden><img id="photo" alt="Memory"></div>
+  <button id="openLetter">💌 Open your letter</button>
+  <p id="letter" hidden></p>
+  <p class="hint">Pop the balloons for little wishes 🎈</p>
+  <button class="ghost" id="more">More balloons</button>
+  <button class="ghost" id="again">Watch again</button>
+  <button id="shareBtn">Share this surprise</button>
+  <button class="ghost" id="own">Make your own</button>
 </div>
 
 <script>
-let D={};
 const $=id=>document.getElementById(id);
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active')}
-function ord(n){n=+n;const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])}
+const BOX=['#e0245e','#7b2ff7','#0f9d8a','#1e6fe0','#222222'];
+const BALL={mix:['#ff6f91','#ffb300','#4dd0e1','#9575cd','#81c784'],pink:['#ff4d8d','#ff8fb3','#ffc2d6'],blue:['#2979ff','#4dd0e1','#90caf9'],gold:['#ffd700','#ffb300','#fff1a8'],purple:['#7b2ff7','#b388ff','#e1bee7']};
+const CAKE={heart:['Heart','#ff6f91','#ffd1dc','♥♥♥♥'],floral:['Floral','#b39ddb','#fff3e0','✿✿✿✿'],choco:['Chocolate','#6d3b26','#3b1c10','●●●●●'],pastel:['Cute pastel','#a7e6df','#fff0a8','★★★★']};
+const MUSIC={birthday:'Happy Birthday',box:'Music box',party:'Party',own:'My own song',none:'No music'};
+const WISHES=['Stay happy always 💖','May your dreams come true ✨','Keep smiling 😊','Lots of love 🤗','Good health and joy 🌸','This year is yours 🌟'];
+let D={},photos=[],songURL='',slide,typer,timer,ctx,loop,player,muted=false,run=0;
 
-function start(){
-  D={n:$('name').value||'Friend',a:$('age').value||'',m:$('msg').value||'Wishing you a day full of joy and a year full of dreams coming true.'};
-  const f=$('file').files[0];
-  if(f){const r=new FileReader();r.onload=()=>{D.p=r.result;run()};r.readAsDataURL(f)}else run();
+function options(box,name,entries,make){
+  entries.forEach(([val,label],i)=>{
+    const l=document.createElement('label'),r=document.createElement('input'),s=document.createElement('span');
+    r.type='radio';r.name=name;r.value=val;r.checked=i===0;make(s,val,label);l.append(r,s);$(box).append(l);
+  });
 }
-function run(){
-  show('count');let c=5;$('count').textContent=c;
-  const t=setInterval(()=>{c--;if(c>0){$('count').textContent=c}else{clearInterval(t);balloons();confetti();show('cakeScreen')}},1000);
+options('boxes','box',BOX.map((c,i)=>[String(i),['Red','Purple','Teal','Blue','Black'][i]]),(s,v,l)=>{s.className='sw';s.style.background=BOX[v];s.title=l});
+options('balls','ball',Object.keys(BALL).map(k=>[k,k]),(s,v)=>{s.className='sw';s.title=v;const c=BALL[v];s.style.background=v==='mix'?'conic-gradient('+c.join()+')':c[0]});
+const chip=(s,v,l)=>{s.className='chip';s.textContent=l};
+options('cakes','cake',Object.keys(CAKE).map(k=>[k,CAKE[k][0]]),chip);
+options('musics','music',Object.entries(MUSIC),chip);
+const pick=n=>document.querySelector('input[name='+n+']:checked').value;
+
+$('musics').onchange=()=>{$('song').hidden=pick('music')!=='own'};
+$('song').onchange=e=>{const f=e.target.files[0];if(f){URL.revokeObjectURL(songURL);songURL=URL.createObjectURL(f)}};
+$('photos').onchange=e=>{photos.forEach(URL.revokeObjectURL);photos=[...e.target.files].slice(0,6).map(f=>URL.createObjectURL(f))};
+
+// built-in tunes: [frequency, beats]
+const G=392,A=440,B=494,C=523,D5=587,E=659,F=698,G5=784;
+const TUNES={
+  birthday:{beat:.42,wave:'triangle',n:[[G,.75],[G,.25],[A,1],[G,1],[C,1],[B,2],[G,.75],[G,.25],[A,1],[G,1],[D5,1],[C,2],[G,.75],[G,.25],[G5,1],[E,1],[C,1],[B,1],[A,2],[F,.75],[F,.25],[E,1],[C,1],[D5,1],[C,3]]},
+  box:{beat:.38,wave:'sine',n:[[C,1],[E,1],[G5,1],[E,1],[F,1],[A,1],[C,2],[D5,1],[F,1],[E,1],[C,1],[D5,1],[B,1],[C,3]]},
+  party:{beat:.22,wave:'square',n:[[C,1],[C,1],[E,1],[G5,2],[E,1],[G5,2],[F,1],[F,1],[A,1],[G5,2],[E,1],[C,3]]}
+};
+function stopMusic(){clearTimeout(loop);if(ctx){ctx.close();ctx=null}if(player){player.pause();player=null}}
+function music(){
+  stopMusic();
+  if(D.mu==='none')return;
+  $('mute').hidden=false;$('mute').textContent=muted?'🔇':'🔊';
+  if(muted)return;
+  if(D.mu==='own'&&songURL){player=new Audio(songURL);player.loop=true;player.play().catch(()=>{});return}
+  const t=TUNES[D.mu]||TUNES.birthday;
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  (function play(){
+    let at=ctx.currentTime+.05;
+    t.n.forEach(([f,b])=>{
+      const o=ctx.createOscillator(),g=ctx.createGain(),len=b*t.beat;
+      o.type=t.wave;o.frequency.value=f;
+      g.gain.setValueAtTime(t.wave==='square'?.035:.12,at);g.gain.exponentialRampToValueAtTime(.001,at+len);
+      o.connect(g).connect(ctx.destination);o.start(at);o.stop(at+len);at+=len;
+    });
+    loop=setTimeout(play,(at-ctx.currentTime+1)*1000);
+  })();
 }
-function balloons(){
-  const colors=['#ff6f91','#ffb300','#4dd0e1','#9575cd','#81c784'];
-  for(let i=0;i<25;i++){const b=document.createElement('div');b.className='balloon';
-    b.style.left=Math.random()*95+'vw';b.style.background=colors[i%5];
-    b.style.animationDuration=(4+Math.random()*4)+'s';document.body.appendChild(b);
-    setTimeout(()=>b.remove(),9000)}
+$('mute').onclick=()=>{muted=!muted;if(muted){stopMusic();$('mute').textContent='🔇'}else music()};
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');scrollTo(0,0)}
+function ord(n){const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])}
+function clean(){
+  run++;clearInterval(slide);clearInterval(typer);clearInterval(timer);stopMusic();
+  document.querySelectorAll('.balloon').forEach(b=>b.remove());$('toast').hidden=true;$('mute').hidden=true;
 }
-function blow(){
-  $('tap').textContent='Make a wish...';confetti();
-  setTimeout(reveal,1500);
+function countdown(){
+  clean();show('count');let c=5;
+  const tick=()=>{const s=document.createElement('span');s.textContent=c;$('count').replaceChildren(s)};
+  tick();
+  timer=setInterval(()=>{if(--c>0)return tick();clearInterval(timer);gift()},1000);
 }
+function gift(){
+  $('hello').textContent=D.n+', this is for you';
+  $('gift').classList.remove('open');$('gift').style.setProperty('--box',BOX[D.bx]);$('gift').disabled=false;
+  show('giftScreen');
+}
+$('gift').onclick=()=>{
+  $('gift').disabled=true;$('gift').classList.add('open');music();confetti();
+  const r=run;setTimeout(()=>{if(r===run)cake()},1200);
+};
+function cake(){
+  const [,c1,c2,deco]=CAKE[D.ck],el=$('cake');
+  el.className='cake';el.disabled=false;el.style.setProperty('--c1',c1);el.style.setProperty('--c2',c2);
+  el.innerHTML='<i class="plate"></i><i class="tier t1"></i><i class="tier t2"></i><i class="deco">'+deco+'</i>'+[88,121,154].map(x=>'<i class="candle" style="left:'+x+'px"></i>').join('');
+  $('tap').textContent='Tap the cake to blow the candles';show('cakeScreen');
+}
+$('cake').onclick=()=>{
+  $('cake').disabled=true;$('cake').classList.add('out');$('tap').textContent='Make a wish...';confetti();
+  const r=run;setTimeout(()=>{if(r===run)reveal()},1600);
+};
 function reveal(){
-  $('title').textContent='Happy Birthday '+D.n+'!'+(D.a?' 🎉 Your '+ord(D.a)+' birthday is complete.':'');
-  if(D.p){$('photo').src=D.p;$('photo').hidden=false}
-  show('wish');const L=$('letter');L.textContent='';let i=0;
-  const t=setInterval(()=>{L.textContent+=D.m[i++];if(i>=D.m.length)clearInterval(t)},45);
+  $('title').textContent='Happy '+(D.a?ord(D.a)+' ':'')+'Birthday, '+D.n+'! 🎉';
+  $('frame').hidden=!photos.length;
+  if(photos.length){
+    let i=0;const img=()=>{const n=$('photo').cloneNode();n.src=photos[i++%photos.length];$('photo').replaceWith(n)};
+    img();if(photos.length>1)slide=setInterval(img,3000);
+  }
+  $('letter').hidden=true;$('openLetter').hidden=false;show('wish');balloons();confetti();
 }
-function share(){
-  const u=location.origin+location.pathname+'?n='+encodeURIComponent(D.n)+'&a='+D.a+'&m='+encodeURIComponent(D.m);
-  if(navigator.share)navigator.share({title:'A surprise for '+D.n,url:u});
-  else{navigator.clipboard.writeText(u);alert('Link copied!')}
+$('openLetter').onclick=()=>{
+  $('openLetter').hidden=true;const L=$('letter');L.hidden=false;L.textContent='';
+  const chars=Array.from(D.m);let i=0;
+  typer=setInterval(()=>{L.textContent+=chars[i++]||'';if(i>=chars.length)clearInterval(typer)},40);
+};
+function balloons(){
+  const colors=BALL[D.bl];
+  for(let i=0;i<14;i++){
+    const b=document.createElement('div');b.className='balloon';
+    b.style.left=Math.random()*84+'vw';b.style.background=colors[i%colors.length];
+    b.style.animationDuration=(6+Math.random()*5)+'s';b.style.animationDelay=Math.random()*2+'s';
+    b.onanimationend=()=>b.remove();
+    b.onpointerdown=()=>{b.remove();$('toast').textContent=WISHES[Math.floor(Math.random()*WISHES.length)];$('toast').hidden=false;clearTimeout(b.t);clearTimeout(window.tt);window.tt=setTimeout(()=>$('toast').hidden=true,1800)};
+    document.body.appendChild(b);
+  }
 }
 function confetti(){
   const c=$('c'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
-  const P=Array.from({length:150},()=>({x:Math.random()*c.width,y:-20,v:2+Math.random()*4,s:4+Math.random()*6,h:Math.random()*360}));
-  let f=0;(function d(){x.clearRect(0,0,c.width,c.height);
+  const P=Array.from({length:130},()=>({x:Math.random()*c.width,y:-20-Math.random()*150,v:3+Math.random()*4,s:4+Math.random()*6,h:Math.random()*360}));
+  const id=confetti.id=(confetti.id||0)+1;
+  let f=0;(function d(){if(id!==confetti.id)return;x.clearRect(0,0,c.width,c.height);
     P.forEach(p=>{p.y+=p.v;x.fillStyle='hsl('+p.h+',90%,60%)';x.fillRect(p.x,p.y,p.s,p.s)});
     if(f++<200)requestAnimationFrame(d);else x.clearRect(0,0,c.width,c.height)})();
 }
+
+// data from the form or from a shared link; unknown values fall back to defaults
+function setData(o){
+  D={n:(o.n||'Friend').slice(0,30),a:Math.min(Math.max(parseInt(o.a)||0,0),120),
+     m:(o.m||'Wishing you a day full of joy and a year full of dreams coming true.').slice(0,800),
+     bx:BOX[o.bx]?o.bx:'0',bl:Object.hasOwn(BALL,o.bl)?o.bl:'mix',ck:Object.hasOwn(CAKE,o.ck)?o.ck:'heart',
+     mu:Object.hasOwn(MUSIC,o.mu)?o.mu:'birthday'};
+}
+$('go').onclick=()=>{
+  setData({n:$('name').value.trim(),a:$('age').value,m:$('msg').value.trim(),bx:pick('box'),bl:pick('ball'),ck:pick('cake'),mu:pick('music')});
+  countdown();
+};
+$('more').onclick=balloons;
+$('again').onclick=countdown;
+$('own').onclick=()=>location.href=location.pathname;
+$('shareBtn').onclick=async()=>{
+  const p=new URLSearchParams(D);if(D.mu==='own')p.set('mu','birthday');
+  const u=location.origin+location.pathname+'?'+p;
+  try{
+    if(navigator.share)await navigator.share({title:'A surprise for '+D.n,url:u});
+    else{await navigator.clipboard.writeText(u);alert('Link copied!')}
+  }catch(e){if(e.name!=='AbortError')prompt('Copy this link',u)}
+};
 const q=new URLSearchParams(location.search);
-if(q.get('n')){D={n:q.get('n'),a:q.get('a'),m:q.get('m')};run()}
+if(q.get('n')){setData(Object.fromEntries(q));countdown()}
 </script>
 </body>
 </html>
